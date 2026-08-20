@@ -64,7 +64,21 @@ export function App() {
   const [savedCalculations, setSavedCalculations] = useState<SavedCalculation[]>([]);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isKeypadOpen, setIsKeypadOpen] = useState(false);
-  const [focusedInputInfo, setFocusedInputInfo] = useState<{ id: string; name: string } | null>(null);
+  const [focusedInputInfo, setFocusedInputInfo] = useState<{ id: string; name: string; formulaId: string } | null>(null);
+
+  const handleInsertKeypadValue = (val: number) => {
+    if (focusedInputInfo) {
+      window.dispatchEvent(
+        new CustomEvent('lab_insert_value', {
+          detail: {
+            formulaId: focusedInputInfo.formulaId,
+            inputId: focusedInputInfo.id,
+            value: val
+          }
+        })
+      );
+    }
+  };
 
   // Filter calculators according to category or search
   const visibleCalculators = searchQuery.trim()
@@ -249,8 +263,8 @@ export function App() {
                     key={formula.id}
                     formula={formula}
                     onAddToReport={handleAddToReport}
-                    onFocusInput={(id, name) => setFocusedInputInfo({ id, name })}
-                    activeFocusedInput={focusedInputInfo?.id}
+                    onFocusInput={(id, name) => setFocusedInputInfo({ id, name, formulaId: formula.id })}
+                    activeFocusedInput={focusedInputInfo?.formulaId === formula.id ? focusedInputInfo?.id : undefined}
                   />
                 ))}
               </div>
@@ -317,6 +331,7 @@ export function App() {
         isOpen={isKeypadOpen}
         onClose={() => setIsKeypadOpen(false)}
         focusedInputName={focusedInputInfo?.name}
+        onInsertValue={handleInsertKeypadValue}
       />
 
       {/* Patient Report Modal */}

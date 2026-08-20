@@ -58,6 +58,20 @@ export const CalculatorCard: React.FC<CalculatorCardProps> = ({
     setAdded(false);
   }, [formula.id]);
 
+  // Listen for value insertion from Quick Keypad
+  useEffect(() => {
+    const handleInsert = (e: any) => {
+      if (e.detail && e.detail.formulaId === formula.id && e.detail.inputId) {
+        setInputs(prev => ({
+          ...prev,
+          [e.detail.inputId]: e.detail.value
+        }));
+      }
+    };
+    window.addEventListener('lab_insert_value', handleInsert);
+    return () => window.removeEventListener('lab_insert_value', handleInsert);
+  }, [formula.id]);
+
   const handleInputChange = (id: string, value: any) => {
     setInputs(prev => ({
       ...prev,
